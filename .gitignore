@@ -1,4 +1,6 @@
 node_modules/
 .DS_Store
-meridian
-ARC F9 Studio *.html
+/meridian
+/tools/meridian/meridian
+/ARC F9 Studio*.html
+/dist/

@@ -1,4 +1,12 @@
 {
+  "name": "arcf9",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/ensemble.mjs",
+    "build": "node tools/build.mjs",
+    "build:pages": "node tools/build.mjs --pages"
+  },
   "dependencies": {
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",

@@ -1,24 +1,24 @@
 import {installFly} from './fly.js'
-import rover from './Perseverance.glb'
-import mars from './mars.jpg'
-import castle from './Zavelstein.jpg'
-import mask from './547257.ply'
-import jar from './552191.ply'
-import falcon from './547556.ply'
+import rover from '../assets/demos/mars/Perseverance.glb'
+import mars from '../assets/demos/mars/mars.jpg'
+import castle from '../assets/demos/zavelstein/Zavelstein.jpg'
+import mask from '../assets/demos/nile/547257.ply'
+import jar from '../assets/demos/nile/552191.ply'
+import falcon from '../assets/demos/nile/547556.ply'
 import {splats} from './splats.js'
-import rasterShader from './raster.glsl'
-import demo from './meridian.mp4'
+import rasterShader from './shaders/raster.glsl'
+import demo from '../assets/demos/meridian/meridian.mp4'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
 import {EXRExporter} from 'three/addons/exporters/EXRExporter.js'
-import atlasBytes from './atlas.png'
-import stoneBytes from './stone.jpg'
-import twin from './twin.glb'
-import {cast,ensemble} from './ensemble.js'
-import optics from './optics.glsl'
-import output from './output.glsl'
-import surface from './surface.glsl'
+import atlasBytes from '../assets/room/atlas.png'
+import stoneBytes from '../assets/room/stone.jpg'
+import twin from '../assets/room/twin.glb'
+import {cast,ensemble} from './dance/ensemble.js'
+import optics from './shaders/optics.glsl'
+import output from './shaders/output.glsl'
+import surface from './shaders/surface.glsl'
 const $=s=>document.getElementById(s),V=T.Vector3, val=value=>({value})
 let alarm
 function tell(msg){$('toast').textContent=msg;clearTimeout(alarm);alarm=setTimeout(()=>$('toast').textContent='',4200)}
@@ -237,7 +237,7 @@ for(const [parent,keys] of [['bodyPos',['bx','bh','bd']],['placement',['x','heig
 }
 for(let [k,l] of [['cx','Shift X'],['cy','Shift Y']])slider('shift',settings,k,l,-48,48,.1,'%')
 for(let [k,l,a,b] of [['lateral','Right',-3.8,3.8],['level','Height',.1,2.55],['forward','Forward',.1,6.6]])slider('eyes',eye,k,l,a,b,.01,' m')
-tips.tempo='Playback rate of the ensemble.';tips.echoes='Number of delayed silhouettes per dancer.'
+tips.tempo='Playback rate of the ensemble.';tips.echoes='Number of fading gesture traces per dancer.'
 slider('danceSettings',music,'tempo','Tempo',.3,2,.05,'×')
 slider('danceSettings',music,'echoes','Echoes',0,7,1,'')
 slider('asset',obj,'scale','3D scale',.1,4,.01,'×');slider('asset',obj,'turn','Rotate',-180,180,1,'°');slider('asset',obj,'distance','Forward',.2,6.6,.01,' m')
@@ -340,7 +340,7 @@ $('res').onchange=()=>{const n=$('res').selectedIndex?3840:1920;U.resolution.val
 $('layout').onchange=()=>{U.roomFit.value=$('layout').selectedIndex===2;U.flatMedia.value=$('layout').selectedIndex===1;setPan();dirty=true}
 $('mute').onclick=()=>{if(movie){movie.muted=!movie.muted;$('mute').textContent=movie.muted?'Muted':'Sound on'}}
 function playMovie(){$('movieOptions').hidden=source!==4;$('mute').hidden=!movie;$('playhead').hidden=!movie||source!==4;if(movie){if(paused||source!==4)movie.pause();else movie.play().catch(()=>tell('Cannot play this movie. Try H.264 MP4.'))}}
-$('source').onchange=()=>{source=$('source').selectedIndex<3?$('source').selectedIndex:media;if(source===1){plain=false;if(!monitorEdited){mg=mt=false;mc=true}if(!projectorEdited){guide=architecture=false;art=true}
+$('source').onchange=()=>{++serial;source=$('source').selectedIndex<3?$('source').selectedIndex:media;if(source===1){plain=false;if(!monitorEdited){mg=mt=false;mc=true}if(!projectorEdited){guide=architecture=false;art=true}
  $('placementMode').selectedIndex=0;showWalls()}
  $('name').hidden=source<3;playMovie();update()}
 $('open').onclick=()=>$('media').click()
@@ -351,7 +351,14 @@ const demoLibrary={
  met:[mask,'Nile · The Met · 3 studies.ply','application/octet-stream',3],
  sky:[demo,'Meridian · 360°.mp4','video/mp4',4]
 }
-$('sample').onchange=()=>{
+// The offline bundle imports byte arrays. Pages fetches only the selected demo.
+async function demoBytes(asset){
+ if(typeof asset!=='string')return asset
+ const response=await fetch(asset)
+ if(!response.ok)throw Error('Demo download failed ('+response.status+')')
+ return new Uint8Array(await response.arrayBuffer())
+}
+$('sample').onchange=async()=>{
  const key=$('sample').value
  if(!key)return
  $('sample').value=''
@@ -361,7 +368,12 @@ $('sample').onchange=()=>{
   $('source').selectedIndex=1;$('source').onchange()
  }else{
   const [data,name,type,id]=demoLibrary[key]
-  loadMedia(new File([data],name,{type}),id)
+  const request=++serial
+  if(typeof data==='string')tell('Loading '+name+'…')
+  try{
+   const parts=await Promise.all([data,...(id===3?[jar,falcon]:id===1?[mars]:[])].map(demoBytes))
+   if(request===serial)await loadMedia(new File([parts[0]],name,{type}),id,parts)
+  }catch(error){if(request===serial)tell(error.message)}
  }
 }
 let serial=0
@@ -372,7 +384,7 @@ function wireDrop(win){
  win.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drag');loadMedia(e.dataTransfer.files[0])})
 }
 $('jump').oninput=()=>{if(movie)movie.currentTime=+$('jump').value}
-async function loadMedia(f,id=0){
+async function loadMedia(f,id=0,parts=[]){
  if(!f)return
  const item=++serial
  let nextURL=URL.createObjectURL(f)
@@ -381,7 +393,7 @@ async function loadMedia(f,id=0){
  if(/\.ply$/i.test(f.name)){group=splats(await f.arrayBuffer())
  if(id===3){
   const hero=group;group=new T.Group()
-  for(const [piece,angle,yaw,size] of [[hero,0,90,.88],[splats(jar.buffer),-43,70,.74],[splats(falcon.buffer),43,90,.83]]){
+  for(const [piece,angle,yaw,size] of [[hero,0,90,.88],[splats(parts[1].buffer),-43,70,.74],[splats(parts[2].buffer),43,90,.83]]){
    const a=angle*Math.PI/180
    piece.position.set(2.22*Math.sin(a),1.53-1.48*size,-2.22*Math.cos(a))
    piece.scale.setScalar(size);piece.rotation.y=yaw*Math.PI/180-a
@@ -396,7 +408,7 @@ async function loadMedia(f,id=0){
  const b=bounds(asset.scene),s=2/Math.max(...b.getSize(new V()).toArray())
  if(!Number.isFinite(s))throw Error('Empty GLB')
  holder.scale.setScalar(s);holder.position.copy(b.getCenter(new V())).multiplyScalar(-s);holder.position.y=-b.min.y*s
- if(id===1){texture=await loadFinish(mars,'image/jpeg');texture.flipY=true;texture.needsUpdate=true}
+ if(id===1){texture=await loadFinish(parts[1],'image/jpeg');texture.flipY=true;texture.needsUpdate=true}
  else if(asset.animations.length){newMixer=new T.AnimationMixer(asset.scene);newMixer.clipAction(asset.animations[0]).play()}
  }else if(f.type.startsWith('video')||/\.(mp4|m4v|mov|webm)$/i.test(f.name)){
  mov=document.createElement('video');mov.loop=true;mov.muted=true;mov.playsInline=true
@@ -675,8 +687,8 @@ $('png').onclick=()=>{
  const ctx=canvas.getContext('2d'),img=ctx.createImageData(w,h),lut=gamma
 
  for(let y=0;y<h;y++)for(let x=0;x<w*4;x++)img.data[(h-1-y)*w*4+x]=lut[bytes[y*w*4+x]]
- ctx.putImageData(img,0,0);const name=$('feedmode').textContent.replaceAll(' + ','-')+'-'+w+'.png'
- canvas.toBlob(b=>download(name,b));dirty=true
+ ctx.putImageData(img,0,0);const name='projector-'+$('feedmode').textContent.replaceAll(' + ','-')+'-'+w+'.png'
+ canvas.toBlob(b=>b?download(name,b):tell('Could not encode PNG'));dirty=true
 }
 $('finish').onchange=()=>{mt=true;monitorEdited=true;update()}
 $('sendFinish').onchange=$('hardware').onchange=update
@@ -697,7 +709,7 @@ $('still').onclick=()=>{
   const g=c.getContext('2d'),frame=g.createImageData(w,h)
   for(let y=0;y<h;y++)frame.data.set(bytes.subarray(y*w*4,(y+1)*w*4),(h-1-y)*w*4)
   g.putImageData(frame,0,0)
-  c.toBlob(b=>b?download('view-'+current+'-'+w+'.png',b):tell('Could not encode PNG'))
+  c.toBlob(b=>b?download('scene-'+current+'-'+w+'.png',b):tell('Could not encode PNG'))
  }catch{tell('Render failed. Try a smaller width.')}
  finally{renderer.setRenderTarget(null);target.dispose();dirty=true}
 }
@@ -740,7 +752,7 @@ const help={
  storeCal:'Save a new snapshot in this browser. Duplicate names get a number.',
  recall:'Restore calibration, grid and raster while keeping the current scene and wall media.',
  exportCal:'Download the current calibration for backup or another computer.',
- importCal:'Apply a calibration or the calibration portion of a Studio 06 or 07 profile.',
+ importCal:'Apply a calibration or the calibration portion of an earlier Studio profile.',
  editPins:'Edit directly here or press K in the output window. Done restores your projector layers.',
  density:'Reveal seam points and grid intersections inside the estimated footprint.',
  reach:'Radius of the local correction as a percentage of the image height. Increase for smoother, broader edits.',
@@ -752,7 +764,7 @@ const help={
  placementMode:'Wrap the main still or movie, or give each wall a separate file and rectangle.',
  pick:'Load a local still or muted looping video on the selected wall.',
  face:'Coordinates start at the lower left as you face this wall from inside the room.',
- preset:'Compare 212° and 180° at the same circle size. Studio 01 recalls the earlier cropped 180° approximation. These are estimates.',
+ preset:'Compare 212° and 180° at the same circle size. Legacy recalls the earlier cropped 180° approximation. These are estimates.',
  reset:'Restore wide-angle estimates and the original twin coordinates for the correction.',
  restore:'Return the simulated installation to the wide preset and keep the correction separate.',
  mount:'Copy all current lens and housing settings to the virtual projector once.',

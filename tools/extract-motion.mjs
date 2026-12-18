@@ -20,4 +20,4 @@ for(const key of ['Dance_Loop','Walk_Formal_Loop','Crouch_Fwd_Loop','Jog_Fwd_Loo
  })
  console.log(key,count,data[key][0].join(' '))
 }
-fs.writeFileSync('steps.json',JSON.stringify(data))
+fs.writeFileSync(new URL('../assets/demos/unstill/steps.json', import.meta.url),JSON.stringify(data))
