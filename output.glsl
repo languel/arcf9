@@ -3,7 +3,7 @@ uniform int samples;
 uniform int source;
 uniform bool staged;
 uniform mat3 panBasis;
-uniform bool isMovie,flatMedia;
+uniform bool isMovie,flatMedia,roomFit;
 uniform float mediaRatio;
 uniform float clock;
 uniform bool guides,architecture,content,xyz;
@@ -213,11 +213,8 @@ vec3 shade(vec4 h,bool led){
   if(source==3&&exhibit==3)rgb+=river(d)*(1.-object.a);
  }
  if(content&&source==4){
-  d=panBasis*d;
-  if(exhibit==4&&!flatMedia){
-   float a=.46+.29*sin(clock);
-   d.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*d.xz;
-  }
+  // Frame the horizon from the room, independent of the inspection camera.
+  d=roomFit?normalize(h.xyz-vec3(0.,1.01,3.29-room.z)):panBasis*d;
   vec2 uv=vec2(.5+atan(d.x,-d.z)/(2.*PI),.5+asin(clamp(d.y,-1.,1.))/PI);
   bool visible=true;
   if(flatMedia){
@@ -228,12 +225,7 @@ vec3 shade(vec4 h,bool led){
   if(visible){
    vec4 pix=texture2D(pano,uv);
    rgb=(isMovie?sRGBTransferEOTF(pix).rgb:pix.rgb)*pix.a;
-   if(exhibit==4&&!flatMedia){
-    rgb=pow(max(rgb,vec3(0.)),vec3(1.22,1.16,1.05))*vec3(1.38,1.23,1.26);
-    vec3 moon=normalize(vec3(.9,.26,-1.));
-    float h=length(d-moon);
-    rgb+=vec3(1.,.5,.19)*(.22*exp(-8.*h)+.8*exp(-100.*h));
-   }
+
   }
  }
  if(content&&wallMode>0)rgb=panels(h.xyz);

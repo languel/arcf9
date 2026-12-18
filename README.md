@@ -1,6 +1,22 @@
-# ARC F9 Studio 16
+# ARC F9 Studio 17
 
-Open ARC F9 Studio 16.html in desktop Chrome with WebGL 2. The standalone page includes the white digital twin, motion data and a compact version of Tidal Sky. All content runs locally.
+Open ARC F9 Studio 17.html in desktop Chrome with WebGL 2. The standalone page includes the white digital twin, motion data and the Meridian 360° movie. All content runs locally.
+
+## Studio 17 · Meridian
+
+Choose Scene → Explore demos → Meridian · 360°. The silent 3072 × 1536 H.264 panorama plays 864 frames at 24 fps. Pause and scrub the playhead to inspect the daylight, sunset and star field. Double-click Playhead to return to dawn.
+
+The built-in movie starts in 360° · Room fit. Its fixed projection eye is centered 1.01 m above the floor and 3.29 m from the front wall. The main celestial bodies stay below the ceiling and the floor shows sand. The ceiling carries stars, nebulae and windborne dust. Fly changes your inspection view without changing this mapping. Confirm physical seams with the projector grid.
+
+For manual pan and tilt choose 360° panorama. This releases the seam protection. A separately dropped MP4 uses ordinary panorama mapping by default. Choose Room fit to reproduce the installed framing. Other films may have different horizons.
+
+### Rebuild
+
+Run npm ci and node build.mjs to produce ARC F9 Studio 17.html. The movie is already included. To regenerate the movie on macOS, install the Xcode command line tools and FFmpeg with libx264, then run bash render.sh before building. The script overwrites meridian.mp4. The renderer uses Clang vector types and Grand Central Dispatch. It cycles the light and particle positions by frame number, omitting the duplicate endpoint.
+
+### Local Git history
+
+The main branch includes the Studio 16 baseline, Meridian renderer and Studio 17 integration. The generated HTML and native renderer executable are ignored. To restore the accompanying repository bundle, run `git clone "ARC F9 Studio 17.bundle" studio` and build inside the clone. No remote hosting is required.
 
 ## Right panel
 
@@ -32,7 +48,7 @@ Use Output window for a second display, then double-click that window to fill th
 
 ## Movies and 3D media
 
-Choose Tidal Sky from Explore demos to play the bundled silent 16-second equirectangular Blender sample. Drop a self-contained GLB, image or browser-compatible movie into either window. Playback starts immediately and loops. For media with sound use the Muted button to unmute. Files near 2∶1 open as 360° panoramas. Other ratios fit the front wall. Switch modes with the media mapping selector. Pan and Tilt rotate the panorama without moving the lens. Opening media clears the initial grid for playback and retains custom layer choices. If a source is hidden, enable Content on the desired output.
+Choose Meridian from Explore demos to play the bundled silent 36-second equirectangular film. Drop a self-contained GLB, image or browser-compatible movie into either window. Playback starts immediately and loops. For media with sound use the Muted button to unmute. Files near 2∶1 open as 360° panoramas. Other ratios fit the front wall. Switch modes with the media mapping selector. Pan and Tilt rotate the panorama without moving the lens. Opening media clears the initial grid for playback and retains custom layer choices. If a source is hidden, enable Content on the desired output.
 
 A GLB is fitted to two meters along its longest dimension. The first animation loops. Expand Scene & audience to adjust the GLB or move the audience eye. Orbit and Rear change only the inspection camera. Audience shows the perspective seen from the chosen eye point.
 
@@ -52,9 +68,9 @@ Save JSON retains correction, virtual mount, link, rear mask, audience and raste
 
 Connect a Cube Map TOP and the raw EXR to a TouchDesigner GLSL TOP using TouchDesigner.frag. Match eyeRoom to the profile. Test axis orientation and vertical direction with a labeled cube. This adapter is untested on physical equipment.
 
-Run npm ci then node build.mjs to rebuild the standalone app. app.js loads twin.glb, the ensemble in ensemble.js, and demo.mp4. The projector and monitor use separate color targets when layers differ. optics.glsl contains both directions of the ray mapping. output.glsl composes layers and bakes the map. surface.glsl shows the result on the operator twin.
+Run npm ci then node build.mjs to rebuild the standalone app. app.js loads twin.glb, the ensemble in ensemble.js, and meridian.mp4. The projector and monitor use separate color targets when layers differ. optics.glsl contains both directions of the ray mapping. output.glsl composes layers and bakes the map. surface.glsl shows the result on the operator twin.
 
-## Studio 16 sampling tools
+## Studio 17 sampling tools
 
 The lower-right menu applies only to the monitor. Ideal draws the source directly on the covered geometry without the projector pixel grid. Use Sampled to check correction against the simulated mount, especially when unlinked. It uses the selected projector raster. The small projector thumbnail stays 640 × 360 for both HD and UHD.
 
@@ -71,7 +87,7 @@ Adjust spacing or counts, line width, dot diameter, palette and intensity in Gri
 ## Fullscreen playback
 
 Open Output window and double-click the output to enter or leave fullscreen. Keep Studio open. The visible output window schedules animation until it is hidden or closed, then Studio takes over.
-# ARC F9 Studio 16 · In-room calibration
+# ARC F9 Studio 17 · In-room calibration
 
 ## Output controls and saving
 
@@ -122,7 +138,7 @@ Enable Edges on the monitor (Shift + E) or projector (E). In Twin display, selec
 
 For the reference view choose Ceiling, Clean · white, Studio lighting and 18% ambient. Enable monitor Twin and Edges, then turn off Grid and Content. Disable Twin to isolate the light on black. The lines follow the cleaned twin drawings, including estimated fixture locations.
 
-## Studio 16 · Offline demos
+## Studio 17 · Offline demos
 
 Choose Audience, then Explore demos. Enable Content on the desired feed. The library selects the main source in place of a wall layout. Wall files remain available. The standalone HTML embeds all assets. Individual files in this kit can also be opened on their own. The layered staging is applied through Explore demos.
 
@@ -130,10 +146,10 @@ Choose Audience, then Explore demos. Enable Content on the desired feed. The lib
 - [Zavelstein](https://polyhaven.com/a/zavelstein) from Poly Haven, CC0. Resized 360° photograph with a fixed viewing position. Try Pan and Tilt.
 - Nile places three objects from [cfahlgren1's Met splats](https://huggingface.co/datasets/cfahlgren1/met-splats-ply) in an imagined underwater gallery. The CC0 Gaussian reconstructions each use a single Met Open Access photo. Hidden surfaces are inferred. The objects come from different periods. [Mask](https://www.metmuseum.org/art/collection/search/547257), [Horus falcon](https://www.metmuseum.org/art/collection/search/547556), [jar with boats](https://www.metmuseum.org/art/collection/search/552191). Rotate the group in Scene & audience.
 - Gaussian PLY import supports up to 500,000 little-endian float vertices with positions, f_dc_0–2, opacity, scale_0–2 and rot_0–3. Objects are centered and normalized with the Met dataset orientation. The renderer uses base color, projected anisotropic ellipses and distance sorting per object. Higher spherical harmonics are ignored. Large overlapping scenes can show sorting artifacts.
-- Tidal Sky uses the original 16-second film with a phase-locked pan, glow and color treatment in panorama mode. Unstill uses the randomized score described below.
+- Meridian follows two suns over a desert relay station. Unstill uses the randomized score described below.
 
 
-## Studio 16 · Unstill Collage
+## Studio 17 · Unstill Collage
 
 Select Unstill · Collage, then Improvise for a new cast and movement score. Choose two, three or four performers per front and rear wall. Side walls have one fewer each. Tempo changes playback speed and Echoes sets the number of delayed silhouettes. The take number identifies the random seed for the current session.
 

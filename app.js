@@ -7,7 +7,7 @@ import jar from './552191.ply'
 import falcon from './547556.ply'
 import {splats} from './splats.js'
 import rasterShader from './raster.glsl'
-import demo from './demo.mp4'
+import demo from './meridian.mp4'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js'
@@ -111,7 +111,7 @@ async function loadFinish(bytes,type){
  }finally{URL.revokeObjectURL(url)}
 }
 const [atlas,stone]=await Promise.all([loadFinish(atlasBytes,'image/png'),loadFinish(stoneBytes,'image/jpeg')])
-const U={staged:val(false),exhibit:val(0),subject:val(new V()),...rig(),edgeLook:val(1),glowPower:val(.85),sendEdges:val(false),twinStyle:val(0),atlasTex:val(atlas),stoneTex:val(stone),floorTex:tex('Floor'),pinCount:val(0),pins:val(Array.from({length:32},()=>new T.Vector4())),falloff:val(1),targetPin:val(new T.Vector2(-1,-1)),wallMode:val(0),wrapShift:val(0),boxes:val(Array.from({length:4},()=>new T.Vector4())),film0:val(null),film1:val(null),film2:val(null),film3:val(null),pitchGrid:val(new V()),originGrid:val(new V()),pen:val(new T.Vector4()),gridColor:val(0),gridLevel:val(1),resolution:val(new T.Vector2(1920,1080)),samples:val(1),eye:viewer,wallL:tex('Door'),wallR:tex('Side'),wallF:tex('Front'),wallB:tex('Rear'),architecture:val(false),content:val(true),ceilingTex:tex('Ceiling'),sceneCube:val(cubeTarget.texture),xyz:val(false),led:val(false),guides:val(true),clock:val(0),panBasis:val(new T.Matrix3()),isMovie:val(false),flatMedia:val(false),mediaRatio:val(2),pano:val(null),source:val(0)}
+const U={roomFit:val(false),staged:val(false),exhibit:val(0),subject:val(new V()),...rig(),edgeLook:val(1),glowPower:val(.85),sendEdges:val(false),twinStyle:val(0),atlasTex:val(atlas),stoneTex:val(stone),floorTex:tex('Floor'),pinCount:val(0),pins:val(Array.from({length:32},()=>new T.Vector4())),falloff:val(1),targetPin:val(new T.Vector2(-1,-1)),wallMode:val(0),wrapShift:val(0),boxes:val(Array.from({length:4},()=>new T.Vector4())),film0:val(null),film1:val(null),film2:val(null),film3:val(null),pitchGrid:val(new V()),originGrid:val(new V()),pen:val(new T.Vector4()),gridColor:val(0),gridLevel:val(1),resolution:val(new T.Vector2(1920,1080)),samples:val(1),eye:viewer,wallL:tex('Door'),wallR:tex('Side'),wallF:tex('Front'),wallB:tex('Rear'),architecture:val(false),content:val(true),ceilingTex:tex('Ceiling'),sceneCube:val(cubeTarget.texture),xyz:val(false),led:val(false),guides:val(true),clock:val(0),panBasis:val(new T.Matrix3()),isMovie:val(false),flatMedia:val(false),mediaRatio:val(2),pano:val(null),source:val(0)}
 const rt=new T.WebGLRenderTarget(1920,1080),rear=new T.WebGLRenderTarget(1536,Math.round(1536*H/(2*W)))
 const setupRT=new T.WebGLRenderTarget(1920,1080)
 let mt=false,mg=true,mc=true,monitorEdited=false,projectorEdited=false
@@ -244,7 +244,7 @@ slider('asset',obj,'scale','3D scale',.1,4,.01,'×');slider('asset',obj,'turn','
 slider('panControls',cinema,'azimuth','Pan',-180,180,.1,'°')
 slider('panControls',cinema,'elevation','Tilt',-90,90,.1,'°')
 function setPan(){
- $('panControls').hidden=source!==4||U.flatMedia.value
+ $('panControls').hidden=source!==4||U.flatMedia.value||U.roomFit.value
  U.panBasis.value.setFromMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(-cinema.elevation*Math.PI/180,cinema.azimuth*Math.PI/180,0,'XYZ')))
 }
 const gridDefaults={mode:0,ink:0,spacing:50,nx:16,ny:5,nz:13,weight:15,dotSize:60,ox:0,oy:0,oz:0,levelGrid:100,lines:true,dots:true,edges:true,tint:true}
@@ -337,7 +337,7 @@ $('restore').onclick=()=>{$('linked').checked=false;Object.assign(mount,defaults
 $('reset').onclick=()=>{Object.assign(settings,defaults);update()}
 $('law').onchange=()=>{settings.law=$('law').selectedIndex;update()}
 $('res').onchange=()=>{const n=$('res').selectedIndex?3840:1920;U.resolution.value.set(n,n*9/16);rt.setSize(n,n*9/16);setupRT.setSize(n,n*9/16);buffers();refreshMode();refreshPins();dirty=true}
-$('layout').onchange=()=>{U.flatMedia.value=$('layout').selectedIndex===1;setPan();dirty=true}
+$('layout').onchange=()=>{U.roomFit.value=$('layout').selectedIndex===2;U.flatMedia.value=$('layout').selectedIndex===1;setPan();dirty=true}
 $('mute').onclick=()=>{if(movie){movie.muted=!movie.muted;$('mute').textContent=movie.muted?'Muted':'Sound on'}}
 function playMovie(){$('movieOptions').hidden=source!==4;$('mute').hidden=!movie;$('playhead').hidden=!movie||source!==4;if(movie){if(paused||source!==4)movie.pause();else movie.play().catch(()=>tell('Cannot play this movie. Try H.264 MP4.'))}}
 $('source').onchange=()=>{source=$('source').selectedIndex<3?$('source').selectedIndex:media;if(source===1){plain=false;if(!monitorEdited){mg=mt=false;mc=true}if(!projectorEdited){guide=architecture=false;art=true}
@@ -349,7 +349,7 @@ const demoLibrary={
  mars:[rover,'Perseverance.glb','model/gltf-binary',1],
  ruin:[castle,'Zavelstein.jpg','image/jpeg',2],
  met:[mask,'Nile · The Met · 3 studies.ply','application/octet-stream',3],
- sky:[demo,'Tidal Sky · 360°.mp4','video/mp4',4]
+ sky:[demo,'Meridian · 360°.mp4','video/mp4',4]
 }
 $('sample').onchange=()=>{
  const key=$('sample').value
@@ -425,11 +425,11 @@ async function loadMedia(f,id=0){
  U.isMovie.value=!!mov;cinema.azimuth=0;cinema.elevation=0
  if(texture&&!model){
  const ratio=mov?mov.videoWidth/mov.videoHeight:texture.image.width/texture.image.height
- U.mediaRatio.value=ratio;$('layout').selectedIndex=Math.abs(ratio-2)<.08?0:1;$('layout').onchange()
+ U.mediaRatio.value=ratio;$('layout').selectedIndex=id===4?2:Math.abs(ratio-2)<.08?0:1;$('layout').onchange()
  }
  $('toast').textContent=''
  media=model?3:4
- $('source').options[3]=new Option(id?['','Perseverance','Zavelstein','Nile · 3DGS','Tidal Sky'][id]:group?.children[0]?.sortFrom?'Gaussian splats':model?'GLB scene':mov?'Movie':'Image');$('source').selectedIndex=3;$('name').textContent=f.name;$('source').onchange()
+ $('source').options[3]=new Option(id?['','Perseverance','Zavelstein','Nile · 3DGS','Meridian'][id]:group?.children[0]?.sortFrom?'Gaussian splats':model?'GLB scene':mov?'Movie':'Image');$('source').selectedIndex=3;$('name').textContent=f.name;$('source').onchange()
  if(model)$('eyePanel').open=true
  }catch(err){URL.revokeObjectURL(nextURL);tell('Media error · '+err.message)}
 }
@@ -523,7 +523,7 @@ function makeFeed(){
   }
   U.subject.value.copy(model.position);if(U.staged.value)U.subject.value.z=-D
  }
- quad.material=project;U.clock.value=source===4&&movie&&U.exhibit.value===4?movie.currentTime/movie.duration*Math.PI*2:elapsed
+ quad.material=project;U.clock.value=elapsed
  renderer.setRenderTarget(rt);renderer.render(quadScene,quadCam)
  if(!out){
   const differs=sendEdges||architecture||art!==mc||guide!==mg
@@ -725,7 +725,7 @@ const help={
  mTwin:'Show the twin’s reference details in the monitor alone. Shift + T.',
  mGrid:'Overlay the grid on the monitor without sending it to the projector. Shift + G.',
  mContent:'Show the active source on the monitor independently of projector output. Shift + C.',
- layout:'Two-to-one media opens as a spherical panorama. Other sizes fit the front wall without stretching. You can override either choice.',
+ layout:'Room fit keeps Meridian’s suns and moons below the ceiling. Choose 360° panorama for free pan and tilt.',
  mute:'Movies start muted. Click to hear the soundtrack if present.',
  linked:'Link the correction and virtual optics to explore coverage. Uncheck to simulate a fixed installation and adjust the feed independently.',
  spill:'Let rays land on the rear wall. Turn off to mask that wall when using the independent LED output.',
