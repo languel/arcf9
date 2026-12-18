@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><head><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>ARC F9 · Projection studio 16</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101215;color:#e5e7ea;font:13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;--a:#adedd8;--line:#303338;--panel:330px}
+body,html{height:100%;overflow:hidden}canvas{position:fixed;inset:0;pointer-events:none}button,select{font:inherit;color:inherit;background:#282b31;border:1px solid #393c41;border-radius:6px;padding:7px 11px;cursor:pointer;white-space:nowrap}button:hover,select:hover{border-color:#87959f}button.on,.accent{background:var(--a);border-color:var(--a);color:#10251e}button:disabled{opacity:.55}select{padding:6px 8px;min-width:0}input{accent-color:var(--a)}header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}header,footer,aside,main{position:absolute}header{inset:0 0 auto;height:60px;padding:0 20px;border-bottom:1px solid var(--line);background:#181a1e}strong{font-size:17px;letter-spacing:-.4px;font-weight:600}strong i{color:var(--a);font-style:normal}em{font-style:normal;color:#90989f;font-size:12px}small,output,#status{font:11px ui-monospace,monospace;letter-spacing:.05em;color:#a6b0b9}small{display:block;text-transform:uppercase}output{color:var(--a);text-align:right;letter-spacing:0}main{inset:60px var(--panel) 45px 0;touch-action:none}#drag{position:absolute;inset:0}main nav{position:absolute;left:20px;top:16px;gap:4px}main button{background:#1c2026c9;font-size:12px}aside{inset:60px 0 0 auto;width:var(--panel);overflow:auto;border-left:1px solid var(--line);background:#191b1f;scrollbar-width:thin}section{padding:14px 17px;border-bottom:1px solid var(--line)}section .row+.row{margin-top:9px}section label{display:grid;align-items:center;grid-template-columns:76px 1fr 58px;gap:5px;font-size:12px;margin:7px 0;color:#cccfd3}input[type=range]{width:100%;height:15px;margin:0}footer{inset:auto var(--panel) 0 0;height:45px;border-top:1px solid var(--line);padding:0 18px;background:#181a1e}#monitor{aspect-ratio:16/9;width:100%;margin:10px 0;background:#000;border-radius:4px;position:static;pointer-events:auto;cursor:zoom-in}#stage{z-index:0}#note{position:absolute;bottom:17px;left:20px;pointer-events:none;max-width:80%;color:#c3c9ce}#note span{display:block;margin-top:5px;color:#a4aab3;font-size:12px}#load,#save,#map,#png,#open{flex:1}#source{flex:1}summary{cursor:pointer;font-size:12px;color:#b9c1cb}details{margin-top:12px}p{color:#adb5be;font-size:12px}#name{max-width:285px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#adedd8;font-size:12px;margin-top:6px}.out header,.out main,.out footer,.out aside{display:none}#toast{position:absolute;left:20px;bottom:100px;background:#292f36;padding:10px 14px;border-radius:6px;max-width:55%}#toast:empty,.out #toast{display:none}.layerBar{display:flex;gap:3px;margin:0 8px;padding:3px;background:#101216;border-radius:8px}.layerBar button{min-width:56px;padding:5px 10px}.layerBar button:not(.on){border-color:transparent;background:transparent;color:#a6abb1}.layerBar button:hover{outline:1px solid #9ec0be}#feedmode{font-size:10px}@media(max-width:1080px){#status,#brand em{display:none}}#status{color:#efc98a}#brand{gap:18px}#led{font-size:12px}#alert{font-size:12px;color:#efc98a}#reset{padding:3px 8px;font-size:12px}#logo{width:21px;vertical-align:middle;margin-right:9px}#feedmode{color:var(--a)}@media(max-width:950px){body{--panel:295px}#brand em,footer em,#status{display:none}header{padding:0 10px}main nav{left:8px;flex-wrap:wrap}main button{padding:6px}strong{font-size:15px}}
+#drop{display:none;position:fixed;inset:12px;place-items:center;background:#0c151bea;border:2px dashed var(--a);color:var(--a);font-size:22px;pointer-events:none;border-radius:12px}body.drag #drop{display:grid}
+#sample{color:var(--a);background:#25312f;border-color:#3a514c}#open{flex:0}#demo{margin-top:8px}#movieOptions{margin-top:7px}#layout{flex:1}#demo em{font-size:11px}
+section label{grid-template-columns:70px 1fr 79px}[hidden],section label[hidden],div[hidden]{display:none}
+.value{display:flex;align-items:center;justify-content:flex-end;gap:3px;font:11px ui-monospace,monospace;color:#9ba7ac}
+input[type=number]{appearance:textfield;background:#202328;border:1px solid #34383e;color:var(--a);border-radius:4px;font:12px ui-monospace,monospace;padding:3px;width:63px;text-align:right}
+input[type=number]::-webkit-inner-spin-button{appearance:none}
+.check{display:flex;align-items:center;font-size:12px;color:#d8dfe3;gap:4px;cursor:pointer}
+.check input{margin:0 2px 0 0}#placement small,#bodyPos small{margin:10px 0 4px;font-size:10px}
+#placement,#bodyPos{border-left:1px solid #4c6461;padding-left:6px}
+#virtual button,#preset,#law{font-size:12px;padding:6px}#preset{max-width:125px}#law{flex:1}#align{font:11px ui-monospace,monospace;color:var(--a)}#opt{margin-top:8px}#jump{height:4px;margin:9px 0}
+#hintbox{position:fixed;z-index:9;pointer-events:none;max-width:250px;box-shadow:0 3px 16px #0007;background:#f1f3f2;color:#1b2022;padding:8px 10px;border-radius:5px;font-size:12px}#hintbox:empty,.out #hintbox{display:none}
+#monitor{margin:8px 0}section{padding:12px 15px}#note{text-shadow:0 1px 4px black}#stage{display:block}
+.layerBar{align-items:center}.layerBar small{padding:0 7px;font-size:11px}.layerBar button{font-size:12px}#setup{position:absolute;top:16px;right:10px;background:#191c20e8;border:1px solid #33373c}.layerBar button.on{font-weight:500}#status{display:none}#note{background:#121419b8;border-radius:6px;padding:7px 10px}#hint{font-size:11px!important}#setup small{color:#dae0e6}
+@media(max-width:1200px){#setup{top:58px;left:8px;right:auto;margin:0}}@media(max-width:830px){#brand{font-size:0}#brand strong{font-size:0}#brand svg{margin:0}header{justify-content:flex-start}}
+#tools{position:absolute;right:18px;bottom:18px;background:#181c22ed;border:1px solid #373f48;padding:8px;border-radius:8px}#live,#legend{font:11px ui-monospace,monospace;color:#bdd0de}#live{padding:0 6px}#legend{padding:6px}#ramp{height:7px;margin:8px 0;background:linear-gradient(90deg,#3c5be7,#2be8dd,#fde84e,#ff6c45,#ea42de)}#probe{color:#adedd8;margin-top:7px}#legend em{display:block;margin-top:5px}#res,#quality{font-size:12px;flex:1}#note{max-width:48%}#drag.heat{cursor:crosshair}
+#pin{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;pointer-events:none;border-radius:50%;border:2px solid white;box-shadow:0 0 0 1px black,inset 0 0 0 1px black}#gridPanel{margin:0}#gridPanel>summary{color:#e0e6e8;font-weight:500;font-size:13px}#gridPanel[open]>summary{margin-bottom:10px}#gridLabel{float:right;font-size:11px}#gridPanel select,#gridReset{font-size:12px;padding:5px 7px}#features{gap:2px}#features label{font-size:11px;margin:2px 0}#gridPanel .check{gap:2px}
+#scores button{display:flex;justify-content:space-between;width:100%;margin-top:4px;font-variant-numeric:tabular-nums}#board{pointer-events:auto;position:absolute;inset:0;width:100%;height:100%;background:#0b0d10;z-index:8;touch-action:none;cursor:crosshair}
+#lensList .row,#cal .row,#walls .row{margin-top:7px}#cal select,#walls select{flex:1;min-width:0}
+#readout,#fileLabel{display:block;font:11px/1.6 monospace;color:var(--a);overflow-wrap:anywhere;margin-top:7px}
+#coords{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#coords label{display:flex;justify-content:space-between}#coords input{width:66px}
+#toast{z-index:10;pointer-events:none}
+#looks .row{margin-top:8px}#looks select{flex:1;min-width:0}#looks small{min-width:71px}#looks output{color:var(--a);text-align:right}
+[data-reset]{cursor:pointer;user-select:none;-webkit-user-select:none}[data-reset]:hover{color:var(--a)}
+body{--panel:clamp(340px,28vw,374px)}
+main{inset:0 var(--panel) 0 0}
+aside{top:0;display:flex;flex-direction:column;overflow:hidden}
+#common{padding:12px 14px;background:#181a1e}
+#brand{gap:9px}
+#brand strong{font-size:16px}
+#brand em{display:inline;font:11px ui-monospace,monospace}
+#brand svg{margin-right:7px}
+#common button{font-size:12px;padding:5px 7px}
+#pause{min-width:64px}
+#feed{margin:10px 0 9px}
+#feed summary{font:11px/1.5 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}
+#feedmode{float:right;letter-spacing:0;line-height:16px}
+#monitor{display:block;margin:6px auto 0;max-width:34vh}
+#display{gap:5px;margin-bottom:12px}
+#display button{flex:1}
+#display #led{min-width:64px}
+#setup,#layers{position:static;display:grid;grid-template-columns:76px 1fr 1fr 1fr 1.4fr;gap:2px;border:none;background:#101216;margin:4px 0;padding:3px;border-radius:6px}
+#common .layerBar button{min-width:0;padding:5px 1px}
+#common .layerBar small{padding:0 4px;letter-spacing:0;color:#bfc7ce}
+#cameras{gap:4px;margin-top:11px}
+#common #cameras button{flex:auto;padding:6px 3px}
+#tabs{display:flex;flex:none;padding:0 9px;border-block:1px solid var(--line);background:#14161a}
+#tabs button{background:none;border:none;border-radius:0;border-bottom:2px solid transparent;flex:auto;padding:10px 2px 9px;color:#acb4bd;font-size:12px;font-weight:500}
+#tabs button:hover{color:white}
+#tabs button[aria-selected=true]{border-color:var(--a);color:var(--a)}
+#tabPins.active:after{content:' •';color:#ffb177}
+.pane{overflow:auto;flex:1;scrollbar-width:thin;scrollbar-gutter:stable}
+.pane section{padding:15px 12px 15px 15px}
+.pane section:last-child{border:0}
+.pane section>details:first-child{margin:0}
+.pane summary{font-size:13px}
+#tools,#note{position:static;max-width:none;border:0;padding:0;background:none;text-shadow:none}
+#tools{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+#legend{grid-column:1/-1}
+#note{margin-top:10px}
+#size{margin-top:6px}
+#note #hint{font-size:11px;line-height:1.5}
+#paneOutput small+.row{margin-top:10px}
+#paneOutput select{flex:1}
+#toast{left:auto;right:12px;bottom:12px;max-width:calc(var(--panel) - 24px)}
+@media(max-height:690px){#monitor{max-width:24vh}#common{padding-block:7px}#display,#feed,#cameras{margin-block:6px}}
+@media(max-height:540px){aside{overflow:auto}#tabs{position:sticky;top:0;z-index:2}.pane{flex:none;overflow:visible}}
+#flyStatus{font-size:12px;line-height:1.5;margin-top:9px;color:var(--a)}
+#cameras{gap:3px}#common #cameras button{padding-inline:2px}
+</style></head><body>
+<canvas id=stage></canvas>
+<main id=view><canvas id=board tabindex=0 hidden></canvas><div id=drag></div><div id=pin hidden></div></main>
+<aside aria-label="Studio controls">
+<div id=common>
+<div class=row><div class=row id=brand><strong><svg id=logo viewBox="0 0 24 24" fill="none" stroke="#adedd8" stroke-width="1.5"><path d="M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10M2 17l10-5 10 5"/></svg>ARC F9 <i>/</i> Studio</strong><em>16</em></div><button id=pause>Pause</button></div>
+<details id=feed open><summary>Projector feed<small id=feedmode>Alignment</small></summary><canvas id=monitor width=640 height=360></canvas></details>
+<div class=row id=display><button id=pop>Output window ↗</button><button id=screen>Fullscreen</button><button id=led>LED off</button></div>
+<span id=status>VIRTUAL MOUNT</span><div id=layers class=layerBar role=group aria-label="Projection layers"><small>Projector</small><button id=architecture>Twin</button><button id=pEdges>Edges</button><button id=guide>Grid</button><button id=art class=on>Content</button></div>
+<div class=layerBar id=setup role=group aria-label="Monitor layers"><small>Monitor</small><button id=mTwin>Twin</button><button id=mEdges>Edges</button><button id=mGrid>Grid</button><button id=mContent>Content</button></div>
+<nav id=cameras aria-label="Camera"><button class=on id=orbit>Orbit</button><button id=inside>Audience</button><button id=back>Rear</button><button id=under>Ceiling</button><button id=plain>Inspect</button><button id=fly aria-pressed=false aria-keyshortcuts="`">Fly</button></nav>
+<div id=flyStatus role=status hidden></div>
+</div>
+<div role=tablist aria-label="Settings" id=tabs>
+<button role=tab id=tabScene aria-selected="true" aria-controls=paneScene tabindex="0">Scene</button><button role=tab id=tabTwin aria-selected="false" aria-controls=paneTwin tabindex="-1">Twin</button><button role=tab id=tabGrid aria-selected="false" aria-controls=paneGrid tabindex="-1">Grid</button><button role=tab id=tabLens aria-selected="false" aria-controls=paneLens tabindex="-1">Lens</button><button role=tab id=tabPins aria-selected="false" aria-controls=panePins tabindex="-1">Pins</button><button role=tab id=tabOutput aria-selected="false" aria-controls=paneOutput tabindex="-1">Output</button></div>
+<div class=pane id=paneScene role=tabpanel aria-labelledby=tabScene ><section><div class=row><select id=source aria-label="Content"><option>Flow field</option><option>Unstill · Collage</option><option>Black</option></select><button id=open>Open media…</button></div><div id=demo class=row><select id=sample aria-label="Demo library" style="flex:1;width:100%"><option value="">Explore demos…</option><option value="mars">Perseverance · Mars 3D</option><option value="ruin">Zavelstein · 360°</option><option value="met">Nile · Gaussian splats</option><option value="sky">Tidal Sky · 360°</option><option value="dance">Unstill · Collage</option></select><em>or drop media</em></div><div id=scorePanel hidden style="margin-top:10px"><div class=row><button id=shuffle title="Generate another combination of performers, scores and colors">Improvise</button><select id=cast title="Performers on the front wall. Side walls use one fewer."><option value="2">Duet</option><option value="3" selected>Trio</option><option value="4">Quartet</option></select><em id=take></em></div><div id=danceSettings></div></div><div class=row id=movieOptions hidden><select aria-label="Media mapping" id=layout><option>360° panorama</option><option>Front wall · fit</option></select><button id=mute>Muted</button></div><div id=panControls hidden></div><div id=playhead hidden><label style="grid-template-columns:76px 1fr"><span data-reset>Playhead</span><input id=jump type=range aria-label="Movie time" step=".01" min="0" value="0"></label></div><div id=name></div>
+<input hidden id=media type=file accept=".glb,.ply,image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime">
+<details id=eyePanel><summary>Scene &amp; audience</summary><div id=eyes></div><div id=asset><label title="Anchor objects to the front wall at floor level. Turn off for a surrounding world."><input id=safe type=checkbox checked> Wall stage</label></div></details></section><section><details id=walls open><summary>Wall placement</summary>
+<div class=row><select id=placementMode><option>Original scene</option><option>Wrap media around walls</option><option>Separate wall screens</option></select></div>
+<div id=belt hidden><label><span data-reset>Start °</span><input id=wrap type=range min=-180 max=180 value=0><output id=angle>0°</output></label></div>
+<div id=screens hidden><div class=row><select id=face><option>Front</option><option>Right</option><option>Rear</option><option>Left</option></select><button id=pick>Open…</button><button id=erase>Remove</button></div>
+<input hidden type=file id=wallFile accept="image/*,video/*"><output id=fileLabel></output>
+<div id=coords></div><div class=row><button id=fill>Fill wall</button><button id=fitWall>Fit aspect</button><button id=centerWall>Center</button></div></div></details></section></div>
+<div class=pane id=paneTwin role=tabpanel aria-labelledby=tabTwin hidden><section><div id=tools><select id=preview aria-label="Monitor preview"><option>Sampled</option><option selected>Ideal</option><option>Pixel density</option></select><span id=live></span><div id=legend hidden><div id=ramp></div><div class=row><span>4</span><span>16</span><span>64</span><span>256</span><span>1024+</span></div><em>mm / pixel · longest axis</em><div id=probe>Hover over a surface</div><em id=pinHelp>Click to pin</em></div></div><div id=note><em id=state></em><small id=size>Loading the white twin…</small><span id=hint>Drag to orbit · Scroll to zoom · T twin · G grid · C content</span></div></section><section><details id=looks open><summary>Twin display</summary>
+<div class=row><small>Monitor</small><select id=finish aria-label="Monitor texture"><option>Clean · white</option><option>Clean · stone</option><option>Original · baked</option><option>Matte white</option></select></div>
+<div class=row><small>Lighting</small><select id=lightStyle aria-label="Twin lighting"><option>Studio</option><option>Unlit</option></select></div>
+<div class=row><small>Edges</small><select id=edgeLook aria-label="Edge style"><option>Seams only</option><option selected>Glow · warm white</option><option>Glow · cyan</option><option>Glow · amber</option></select></div>
+<label id=glowRow><span data-reset>Glow</span><input id=bloom type=range min=0 max=200 value=85><output id=glowValue>85%</output></label>
+<label><span data-reset>Ambient</span><input id=ambient type=range min=0 max=100 value=20><output id=ambientVal>20%</output></label>
+<div class=row><button id=inspectFull>Texture 100%</button><button id=previs>Content</button><label class=check><input type=checkbox id=hardware checked>Rig</label></div>
+<div class=row><small>Projector</small><select id=sendFinish aria-label="Projector twin texture"><option>Clean · white</option><option>Clean · stone</option><option>Original · baked</option><option>Matte white</option></select></div>
+<div class=row><select id=stillSize aria-label="Render width"><option>1920 px</option><option>3840 px</option></select><button id=still>Render view PNG</button></div></details></section></div>
+<div class=pane id=paneGrid role=tabpanel aria-labelledby=tabGrid hidden><section id=gridSection><details id=gridPanel open><summary>Grid settings <output id=gridLabel></output></summary>
+<div class=row><select id=gridMode aria-label="Grid spacing mode"><option>Square cells</option><option>Fit room</option></select><select id=gridInk aria-label="Grid palette"><option>By surface</option><option>White</option><option>Cyan</option></select><button id=gridReset>Reset</button></div>
+<div id=metric></div><div id=counts hidden></div><div id=styleGrid></div>
+<div class=row id=features><label class=check><input type=checkbox id="lines">Lines</label><label class=check><input type=checkbox id="dots">Dots</label><label class=check><input type=checkbox id="edges">Seams</label><label class=check><input type=checkbox id="tint">Tint</label></div>
+<details><summary>Alignment &amp; intensity</summary><div id=offsets></div></details></details></section></div>
+<div class=pane id=paneLens role=tabpanel aria-labelledby=tabLens hidden><section><div class=row><small>Lens correction</small><button id=reset>Reset</button></div><div class=row><select aria-label="Lens law" id=law><option>Equidistant</option><option>Equisolid</option><option>Stereographic</option><option>Orthographic ≤180°</option><option>Polynomial · 4th</option></select><select id=preset aria-label="Lens presets"><option>Wide · 212°</option><option>Half · 180°</option><option>Studio 01</option><option>Test · 191.9°</option><option disabled>Custom</option></select></div>
+<details id=lensList><summary>Saved lenses</summary>
+<div class=row><input id=lensName type=text placeholder="Lens name" maxlength=48 aria-label="Lens name" style="flex:1;min-width:0;background:#24292f;color:white;border:1px solid #454950;padding:6px;border-radius:4px"><button id=saveLens>Save lens</button></div>
+<div class=row><select id=lensLibrary style="flex:1;width:0" aria-label="Saved lenses"></select><button id=applyLens>Apply</button></div>
+<div class=row><button id=lensExport>Export lens JSON</button><button id=lensImport>Import lens JSON</button><input hidden id=lensFile type=file accept=".json"></div></details>
+<div id=opt class=row><label class=check><input type=checkbox checked id=linked>Link to mount</label><em id=align></em></div>
+<div id=lens></div><div id=poly hidden></div>
+<div class=row><label class=check><input type=checkbox id=spill checked>Project onto rear wall</label></div>
+<details id=pose><summary>Projector &amp; lens position</summary>
+<div id=bodyPos><small>Projector center · m</small></div><div id=placement><small>Lens center · m</small></div><div id=shift></div>
+<p>Origin at rear floor center. Right, up and forward are positive. The housing carries the lens. Edit lens coordinates for an independent adjustment.</p></details>
+<details id=virtual><summary>Calibration test</summary><p>Unlink to hold the virtual projector fixed while adjusting the warp. Relinking moves the simulation to the current correction.</p><button id=mount>Use current pose</button> <button id=restore>Restore wide mount</button></details>
+</section></div>
+<div class=pane id=panePins role=tabpanel aria-labelledby=tabPins hidden><section id=cal><div class=row><button id=editPins>Calibrate</button><em id=countPins>0 pins</em><label class=check><input type=checkbox checked id=warp>Warp</label></div>
+<details id=calList><summary>Saved calibrations</summary><label class=check><input type=checkbox id=keepLens>Keep current lens on restore</label>
+<div class=row><input id=calName type=text placeholder="Name or leave blank for date" maxlength=48 aria-label="Calibration name" style="flex:1;min-width:0;background:#24292f;color:white;border:1px solid #454950;padding:6px;border-radius:4px"><button id=storeCal>Save</button></div>
+<div class=row><select id=library style="width:0" aria-label="Saved calibrations"></select><button id=recall>Restore</button></div>
+<div class=row><button id=exportCal>Export JSON</button><button id=importCal>Import JSON</button><input hidden id=calFile type=file accept=".json"></div></details>
+<div id=panelPins hidden>
+<div class=row><select id=density><option>Corners</option><option>Seams</option><option>All grid points</option></select><button id=nextPin>Next →</button><button id=keep>Pin</button></div>
+<div class=row><small data-reset>Influence</small><input type=range id=reach min=3 max=45 value=16><em id=spread></em></div>
+<div class=row><button id=undoPin>Undo</button><button id=removePin>Unpin</button><button id=clearPin>Clear</button><button id=solve>Fit lens</button></div>
+<p id=fold hidden style="color:#ffac76">Warp folds near a pin. Undo or increase influence.</p><output id=readout></output><div class=row><button id=compare>Compare lenses</button><em>Held-out error · px</em></div><div id=scores></div><p>Drag here or in Output window. K toggles calibration. H hides or shows output controls. Arrow keys nudge 1 px · Shift for 10. Pin confirms an aligned point.</p></div></section></div>
+<div class=pane id=paneOutput role=tabpanel aria-labelledby=tabOutput hidden><section><small>Projector raster</small><div class=row><select id=res aria-label="Output resolution"><option>1920 × 1080</option><option>3840 × 2160</option></select><select id=quality aria-label="Sampling"><option>1× filtered</option><option>4× supersample</option></select></div></section><section><div class=row><small>Profile</small></div>
+<div class=row><button id=save>Save JSON</button><button id=load>Load JSON</button></div><input type=file hidden id=file accept=".json">
+<div class=row><button id=map>XYZ map · EXR</button><button id=png>Frame · PNG</button></div>
+<p id=alert>Model estimate · No physical calibration</p><details><summary>Output controls</summary><p>Move the output window to the projector and double-click to fill that screen. Fullscreen shows the same feed here. Use T, G and C for projector layers. Hold Shift for monitor layers. Press Space to pause and Esc to return. For projection, match the display to the selected raster and disable extra scaling. LED preview stays separate.</p></details></section></div>
+</aside><div id=toast role=status></div><div id=hintbox></div><div id=drop>Drop a movie, panorama or GLB to play</div><script>/*BUNDLE*/</script></body></html>
