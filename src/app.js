@@ -15,7 +15,7 @@ import {EXRExporter} from 'three/addons/exporters/EXRExporter.js'
 import atlasBytes from '../assets/room/atlas.png'
 import stoneBytes from '../assets/room/stone.jpg'
 import twin from '../assets/room/twin.glb'
-import {cast,ensemble} from './dance/ensemble.js'
+import {cast,ensemble,maxTrail} from './dance/ensemble.js'
 import optics from './shaders/optics.glsl'
 import output from './shaders/output.glsl'
 import surface from './shaders/surface.glsl'
@@ -133,7 +133,7 @@ const stageTarget=new T.WebGLRenderTarget(3072,Math.round(3072*2*H/(2*W+D)))
 const objectTarget=new T.WebGLRenderTarget(2048,Math.round(2048*H/(2*W)))
 const front=new T.OrthographicCamera(-W,W,H,0,.01,100)
 front.position.z=20
-const music={tempo:1,echoes:4}
+const music={tempo:1,trail:5}
 let scoreTime=0,actors,seed
 function remix(number){
  seed=number??Math.floor(Math.random()*10000)
@@ -237,9 +237,9 @@ for(const [parent,keys] of [['bodyPos',['bx','bh','bd']],['placement',['x','heig
 }
 for(let [k,l] of [['cx','Shift X'],['cy','Shift Y']])slider('shift',settings,k,l,-48,48,.1,'%')
 for(let [k,l,a,b] of [['lateral','Right',-3.8,3.8],['level','Height',.1,2.55],['forward','Forward',.1,6.6]])slider('eyes',eye,k,l,a,b,.01,' m')
-tips.tempo='Playback rate of the ensemble.';tips.echoes='Number of fading gesture traces per dancer.'
+tips.tempo='Playback rate of the ensemble.';tips.trail='Length of wrist and ankle trails in seconds of choreography. Zero hides all traces.'
 slider('danceSettings',music,'tempo','Tempo',.3,2,.05,'×')
-slider('danceSettings',music,'echoes','Echoes',0,7,1,'')
+slider('danceSettings',music,'trail','Trails',0,maxTrail,.5,'s')
 slider('asset',obj,'scale','3D scale',.1,4,.01,'×');slider('asset',obj,'turn','Rotate',-180,180,1,'°');slider('asset',obj,'distance','Forward',.2,6.6,.01,' m')
 slider('panControls',cinema,'azimuth','Pan',-180,180,.1,'°')
 slider('panControls',cinema,'elevation','Tilt',-90,90,.1,'°')
@@ -500,7 +500,7 @@ function makeFeed(){
  // Reuse the first wall sampler only when individual wall playback is inactive.
  U.film0.value=films[0]?.tex??null
  if(source===1&&U.wallMode.value===0){
-  dance.render(actors,scoreTime,music.echoes)
+  dance.render(actors,scoreTime,music.trail)
   renderer.setClearColor(0,0);renderer.setRenderTarget(stageTarget)
   renderer.render(dance.scene,dance.camera)
   U.film0.value=stageTarget.texture

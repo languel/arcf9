@@ -10,7 +10,7 @@ json.buffers[0].uri='data:application/octet-stream;base64,'+b.subarray(28+n).toS
 const {scene,animations}=await new GLTFLoader().parseAsync(JSON.stringify(json),'')
 const keys='pelvis spine_03 neck_01 Head upperarm_l lowerarm_l hand_l upperarm_r lowerarm_r hand_r thigh_l calf_l foot_l ball_l thigh_r calf_r foot_r ball_r'.split(' ').map(k=>scene.getObjectByName(k))
 const mix=new T.AnimationMixer(scene),data={}
-for(const key of ['Dance_Loop','Walk_Formal_Loop','Crouch_Fwd_Loop','Jog_Fwd_Loop','Idle_Torch_Loop']){
+for(const key of ['Walk_Loop','Push_Loop','Swim_Idle_Loop','Idle_Talking_Loop','Spell_Simple_Idle_Loop','Sprint_Loop']){
  const clip=animations.find(a=>a.name===key)
  mix.stopAllAction();mix.clipAction(clip).play()
  const count=Math.round(clip.duration*30)
